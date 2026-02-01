@@ -2,10 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 @layer base {
   :root {
     --background: 334 5% 15%;
@@ -68,5 +64,20 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .text-stroke-glow-primary {
+    color: white;
+    font-weight: 900;
+    text-shadow:
+      /* Stroke */
+      -1px -1px 0 hsl(var(--primary)),
+      1px -1px 0 hsl(var(--primary)),
+      -1px 1px 0 hsl(var(--primary)),
+      1px 1px 0 hsl(var(--primary)),
+      /* Glow */
+      0 0 10px hsl(var(--primary));
   }
 }
