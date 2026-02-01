@@ -23,38 +23,56 @@ export default function IosPanel() {
   const [sensitivityLevel, setSensitivityLevel] = useState<'low' | 'medium' | 'high'>('medium');
   const [settings, setSettings] = useState<IosSettings | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingText, setLoadingText] = useState('Analisando dispositivo...');
   const { toast } = useToast();
 
   const handleGenerate = () => {
     setIsLoading(true);
     setSettings(null);
 
-    const loadingTime = Math.random() * 1000 + 1500; // 1.5s to 2.5s
-    
+    // ETAPA 1 – Análise
+    setLoadingText('Analisando dispositivo…');
+    const step1Duration = Math.random() * 200 + 600; // 0.6s to 0.8s
+
     setTimeout(() => {
-      try {
-        const newSettings = generateIosSettings(sensitivityLevel);
-        if (newSettings && Object.keys(newSettings).length > 0) {
-          setSettings(newSettings as IosSettings);
-        } else {
-          throw new Error('A geração não retornou configurações válidas.');
-        }
-      } catch (error) {
-        setSettings(null);
-        toast({
-          variant: 'destructive',
-          title: 'Erro na Geração',
-          description: error instanceof Error ? error.message : 'Tente novamente.',
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    }, loadingTime);
+      // ETAPA 2 – Calibração
+      setLoadingText('Calibrando sensibilidade…');
+      const step2Duration = Math.random() * 200 + 600; // 0.6s to 0.8s
+
+      setTimeout(() => {
+        // ETAPA 3 – Otimização
+        setLoadingText('Otimizando resposta…');
+        const step3Duration = Math.random() * 200 + 600; // 0.6s to 0.8s
+        
+        setTimeout(() => {
+          try {
+            const newSettings = generateIosSettings(sensitivityLevel);
+            if (newSettings && Object.keys(newSettings).length > 0) {
+              setSettings(newSettings as IosSettings);
+              toast({
+                title: 'Configuração otimizada com sucesso',
+              });
+            } else {
+              throw new Error('A geração não retornou configurações válidas.');
+            }
+          } catch (error) {
+            setSettings(null);
+            toast({
+              variant: 'destructive',
+              title: 'Erro na Geração',
+              description: error instanceof Error ? error.message : 'Tente novamente.',
+            });
+          } finally {
+            setIsLoading(false);
+          }
+        }, step3Duration);
+      }, step2Duration);
+    }, step1Duration);
   };
 
   return (
     <>
-      <LoadingOverlay isLoading={isLoading} text="Gerando sensi ideal..." />
+      <LoadingOverlay isLoading={isLoading} text={loadingText} />
       <div className="space-y-8 rounded-lg bg-card/50 backdrop-blur-sm border border-primary/20 p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
           <div className='flex-1'>
@@ -88,7 +106,7 @@ export default function IosPanel() {
         </Button>
 
         {settings && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-in fade-in-0 duration-500">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-in fade-in-0 slide-in-from-bottom-5 duration-500">
             {Object.entries(settings).map(([key, value]) => {
               const config = sliderConfig[key];
               return (
