@@ -5,7 +5,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { generateSettingsAction } from '@/app/actions';
+import { generateAndroidSettings } from '@/lib/sensi-generator';
 import SensitivityCard from './sensitivity-card';
 import { Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
@@ -16,7 +16,6 @@ type AndroidSettings = {
 
 const sliderConfig: { [key: string]: { min: number; max: number } } = {
   DPI: { min: 400, max: 900 },
-  'Cursor Speed': { min: 1, max: 120 },
   'Velocidade do cursor': { min: 1, max: 120 },
 };
 
@@ -26,22 +25,30 @@ export default function AndroidPanel() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleGenerate = async () => {
+  const handleGenerate = () => {
     setIsLoading(true);
     setSettings(null);
-    const result = await generateSettingsAction({ platform: 'Android', sensitivityLevel });
-    setIsLoading(false);
 
-    if (result.success && Object.keys(result.data).length > 0) {
-      setSettings(result.data as AndroidSettings);
-    } else {
-      setSettings(null);
-      toast({
-        variant: 'destructive',
-        title: 'Erro na Geração',
-        description: result.error || 'A IA não retornou configurações válidas. Tente novamente.',
-      });
-    }
+    // Simulate async operation for better UX
+    setTimeout(() => {
+      try {
+        const newSettings = generateAndroidSettings(sensitivityLevel);
+        if (newSettings && Object.keys(newSettings).length > 0) {
+          setSettings(newSettings as AndroidSettings);
+        } else {
+          throw new Error('A geração não retornou configurações válidas.');
+        }
+      } catch (error) {
+        setSettings(null);
+        toast({
+          variant: 'destructive',
+          title: 'Erro na Geração',
+          description: error instanceof Error ? error.message : 'Tente novamente.',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    }, 300);
   };
 
   return (

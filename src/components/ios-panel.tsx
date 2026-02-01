@@ -5,7 +5,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { generateSettingsAction } from '@/app/actions';
+import { generateIosSettings } from '@/lib/sensi-generator';
 import SensitivityCard from './sensitivity-card';
 import { Loader2 } from 'lucide-react';
 import { Separator } from './ui/separator';
@@ -15,9 +15,8 @@ type IosSettings = {
 };
 
 const sliderConfig: { [key: string]: { min: number; max: number } } = {
-  'Cycles': { min: 1, max: 10 },
-  'Mobile Cursor Speed': { min: 1, max: 120 },
-  'Velocidade do cursor móvel': { min: 1, max: 120 },
+  'Ciclos': { min: 1, max: 10 },
+  'Velocidade do Cursor Móvel': { min: 1, max: 120 },
 };
 
 export default function IosPanel() {
@@ -26,22 +25,30 @@ export default function IosPanel() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleGenerate = async () => {
+  const handleGenerate = () => {
     setIsLoading(true);
     setSettings(null);
-    const result = await generateSettingsAction({ platform: 'iOS', sensitivityLevel });
-    setIsLoading(false);
-
-    if (result.success && Object.keys(result.data).length > 0) {
-      setSettings(result.data as IosSettings);
-    } else {
-      setSettings(null);
-      toast({
-        variant: 'destructive',
-        title: 'Erro na Geração',
-        description: result.error || 'A IA não retornou configurações válidas. Tente novamente.',
-      });
-    }
+    
+    // Simulate async operation for better UX
+    setTimeout(() => {
+      try {
+        const newSettings = generateIosSettings(sensitivityLevel);
+        if (newSettings && Object.keys(newSettings).length > 0) {
+          setSettings(newSettings as IosSettings);
+        } else {
+          throw new Error('A geração não retornou configurações válidas.');
+        }
+      } catch (error) {
+        setSettings(null);
+        toast({
+          variant: 'destructive',
+          title: 'Erro na Geração',
+          description: error instanceof Error ? error.message : 'Tente novamente.',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    }, 300);
   };
 
   return (
@@ -80,7 +87,7 @@ export default function IosPanel() {
 
       {isLoading && (
          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {[...Array(8)].map((_, i) => <SensitivityCard.Skeleton key={i} />)}
+            {[...Array(10)].map((_, i) => <SensitivityCard.Skeleton key={i} />)}
          </div>
       )}
 
