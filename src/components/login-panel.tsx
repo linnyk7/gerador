@@ -42,13 +42,9 @@ export default function LoginPanel({ onLogin }: LoginPanelProps) {
 
     setIsLoading(true);
 
-    // Simulate a network request
-    setTimeout(() => {
-      if(platform) {
-        onLogin({ platform: platform as 'android' | 'ios', deviceModel });
-      }
-      setIsLoading(false);
-    }, 500);
+    if(platform) {
+      onLogin({ platform: platform as 'android' | 'ios', deviceModel });
+    }
   };
   
   const isButtonDisabled = !platform || !password || !deviceModel || isLoading;

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import HackerBackground from '@/components/hacker-background';
 import KizaruPainel from '@/components/sensi-gen-panel';
 import LoginPanel from '@/components/login-panel';
+import AuthLoadingOverlay from '@/components/auth-loading-overlay';
 
 type LoginData = {
   platform: 'android' | 'ios';
@@ -13,13 +14,19 @@ type LoginData = {
 
 export default function Home() {
   const [loginData, setLoginData] = useState<LoginData | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(false);
 
   const handleLogin = (data: LoginData) => {
-    setLoginData(data);
+    setIsAuthLoading(true);
+    setTimeout(() => {
+      setLoginData(data);
+      setIsAuthLoading(false);
+    }, 2500);
   };
 
   return (
     <>
+      <AuthLoadingOverlay isLoading={isAuthLoading} />
       <HackerBackground />
       <main className="relative z-10 flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 md:p-12">
         <div className="w-full max-w-md mx-auto">
@@ -39,11 +46,15 @@ export default function Home() {
             )}
           </header>
           
-          {loginData ? (
-            <KizaruPainel platform={loginData.platform} deviceModel={loginData.deviceModel} />
-          ) : (
-            <LoginPanel onLogin={handleLogin} />
-          )}
+          <div className="w-full">
+            {loginData ? (
+              <div className="animate-in fade-in-0 zoom-in-95 duration-500">
+                <KizaruPainel platform={loginData.platform} deviceModel={loginData.deviceModel} />
+              </div>
+            ) : (
+              !isAuthLoading && <LoginPanel onLogin={handleLogin} />
+            )}
+          </div>
         </div>
       </main>
     </>
