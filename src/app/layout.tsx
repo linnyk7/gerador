@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Kizaru Gerador',
-  description: 'Gere sua sensibilidade ideal para Android & iOS com o Kizaru Gerador.',
+  title: 'Kizaru Painel',
+  description: 'Acesse o painel para gerar sua sensibilidade ideal com o Kizaru Painel.',
 };
 
 export default function RootLayout({
