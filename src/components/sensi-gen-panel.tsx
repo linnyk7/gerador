@@ -3,7 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AndroidPanel from '@/components/android-panel';
 import IosPanel from '@/components/ios-panel';
 
-export default function SensiGenPanel() {
+export default function KizaruGeradorPanel() {
   return (
     <Tabs defaultValue="android" className="w-full">
       <TabsList className="grid w-full grid-cols-2 bg-card/50 backdrop-blur-sm border border-primary/20 rounded-lg p-1 h-auto">

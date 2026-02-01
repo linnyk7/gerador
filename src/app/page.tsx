@@ -1,5 +1,5 @@
 import HackerBackground from '@/components/hacker-background';
-import SensiGenPanel from '@/components/sensi-gen-panel';
+import KizaruGeradorPanel from '@/components/sensi-gen-panel';
 
 export default function Home() {
   return (
@@ -9,13 +9,13 @@ export default function Home() {
         <div className="w-full max-w-4xl mx-auto">
           <header className="mb-8 text-center">
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold font-headline text-primary tracking-wider">
-              SensiGen
+              Kizaru Gerador
             </h1>
             <p className="mt-2 text-lg text-muted-foreground">
               Gere sua sensibilidade ideal para Android & iOS
             </p>
           </header>
-          <SensiGenPanel />
+          <KizaruGeradorPanel />
         </div>
       </main>
     </>

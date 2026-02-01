@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'SensiGen',
-  description: 'Generate optimal sensitivity settings for your mobile games.',
+  title: 'Kizaru Gerador',
+  description: 'Gere sua sensibilidade ideal para Android & iOS com o Kizaru Gerador.',
 };
 
 export default function RootLayout({
