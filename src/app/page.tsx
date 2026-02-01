@@ -2,16 +2,20 @@
 
 import { useState } from 'react';
 import HackerBackground from '@/components/hacker-background';
-import KizaruGeradorPanel from '@/components/sensi-gen-panel';
+import KizaruPainel from '@/components/sensi-gen-panel';
 import LoginPanel from '@/components/login-panel';
 
-export default function Home() {
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [platform, setPlatform] = useState<'android' | 'ios' | null>(null);
+type LoginData = {
+  platform: 'android' | 'ios';
+  deviceModel: string;
+};
 
-  const handleLogin = (selectedPlatform: 'android' | 'ios') => {
-    setPlatform(selectedPlatform);
-    setLoggedIn(true);
+
+export default function Home() {
+  const [loginData, setLoginData] = useState<LoginData | null>(null);
+
+  const handleLogin = (data: LoginData) => {
+    setLoginData(data);
   };
 
   return (
@@ -21,22 +25,22 @@ export default function Home() {
         <div className="w-full max-w-md mx-auto">
           <header className="mb-8 text-center">
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-headline tracking-wider text-stroke-glow-primary uppercase">
-              Kizaru Gerador
+              KIZARU PAINEL
             </h1>
-            {!loggedIn && (
+            {!loginData && (
               <p className="mt-2 text-lg text-muted-foreground">
-                Acesse o painel para gerar sua sensibilidade
+                Acesso restrito. Por favor, faça o login.
               </p>
             )}
-            {loggedIn && (
+            {loginData && (
                <p className="mt-2 text-lg text-muted-foreground">
-                Gere sua sensibilidade ideal para {platform === 'android' ? 'Android' : 'iOS'}
+                Perfil para {loginData.deviceModel} ({loginData.platform === 'android' ? 'Android' : 'iOS'})
               </p>
             )}
           </header>
           
-          {loggedIn && platform ? (
-            <KizaruGeradorPanel platform={platform} />
+          {loginData ? (
+            <KizaruPainel platform={loginData.platform} deviceModel={loginData.deviceModel} />
           ) : (
             <LoginPanel onLogin={handleLogin} />
           )}

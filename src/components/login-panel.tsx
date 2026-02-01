@@ -10,7 +10,7 @@ import { Loader2, Smartphone } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 type LoginPanelProps = {
-  onLogin: (platform: 'android' | 'ios') => void;
+  onLogin: (data: { platform: 'android' | 'ios', deviceModel: string }) => void;
 };
 
 const VALID_PASSWORD = '171';
@@ -25,6 +25,7 @@ const IosIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export default function LoginPanel({ onLogin }: LoginPanelProps) {
   const [platform, setPlatform] = useState<'android' | 'ios' | ''>('');
+  const [deviceModel, setDeviceModel] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -44,18 +45,18 @@ export default function LoginPanel({ onLogin }: LoginPanelProps) {
     // Simulate a network request
     setTimeout(() => {
       if(platform) {
-        onLogin(platform as 'android' | 'ios');
+        onLogin({ platform: platform as 'android' | 'ios', deviceModel });
       }
       setIsLoading(false);
     }, 500);
   };
   
-  const isButtonDisabled = !platform || !password || isLoading;
+  const isButtonDisabled = !platform || !password || !deviceModel || isLoading;
 
   return (
     <Card className="bg-card/50 backdrop-blur-sm border border-primary/20 w-full">
       <CardHeader>
-        <CardTitle className="text-center text-2xl text-foreground">Login</CardTitle>
+        <CardTitle className="text-center text-2xl text-foreground">ACESSO RESTRITO</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-2">
@@ -90,6 +91,18 @@ export default function LoginPanel({ onLogin }: LoginPanelProps) {
                     </CardContent>
                 </Card>
             </div>
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="deviceModel" className="text-base text-muted-foreground">Modelo do Dispositivo</Label>
+          <Input
+            id="deviceModel"
+            type="text"
+            value={deviceModel}
+            onChange={(e) => setDeviceModel(e.target.value)}
+            placeholder="Ex: iPhone 15, Samsung S24"
+            className="text-center text-lg"
+          />
         </div>
 
         <div className="space-y-2">

@@ -37,7 +37,7 @@ const HackerBackground = () => {
       ctx.fillStyle = 'rgba(13, 13, 13, 0.05)';
       ctx.fillRect(0, 0, w, h);
 
-      ctx.fillStyle = '#F72585'; // Cyber Pink
+      ctx.fillStyle = '#ff4fd8';
       ctx.font = fontSize + 'px monospace';
 
       for (let i = 0; i < drops.length; i++) {
