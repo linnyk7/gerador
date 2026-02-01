@@ -9,8 +9,8 @@ import { generateAndroidSettings, generateIosSettings } from '@/lib/sensi-genera
 import SensitivityCard from './sensitivity-card';
 import { Separator } from './ui/separator';
 import LoadingOverlay from './loading-overlay';
-import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
+import { Card } from '@/components/ui/card';
 import { CheckCircle, Cpu, MousePointer2, Move, RefreshCw, SlidersHorizontal, BarChart, Dna, Gauge, Scan, Smartphone } from 'lucide-react';
 
 
