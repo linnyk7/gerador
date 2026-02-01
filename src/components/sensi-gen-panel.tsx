@@ -11,7 +11,8 @@ import { Separator } from './ui/separator';
 import LoadingOverlay from './loading-overlay';
 import { Progress } from './ui/progress';
 import { Card } from '@/components/ui/card';
-import { CheckCircle, Cpu, MousePointer2, Move, RefreshCw, SlidersHorizontal, BarChart, Dna, Gauge, Scan, Smartphone } from 'lucide-react';
+import { CheckCircle, Cpu, Info, MousePointer2, Move, RefreshCw, SlidersHorizontal, BarChart, Dna, Gauge, Scan, Smartphone } from 'lucide-react';
+import { Alert, AlertDescription } from './ui/alert';
 
 
 type SensitivityLevel = 'low' | 'medium' | 'high';
@@ -164,6 +165,13 @@ export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProp
             <p className="text-sm font-medium text-green-400">Perfil validado para Free Fire</p>
           </div>
         </Card>
+
+        <Alert className="bg-black/50 backdrop-blur-sm border-primary/40 text-foreground">
+            <Info className="h-4 w-4 text-primary" />
+            <AlertDescription>
+                Após gerar a sensibilidade, aplique todas as configurações em seu telefone e abra o jogo para ativar o perfil.
+            </AlertDescription>
+        </Alert>
 
         <Card className="bg-black/50 backdrop-blur-sm border border-primary/40 shadow-lg shadow-primary/10 p-6">
           <Label className="text-muted-foreground">{profileInfo.stability}</Label>
