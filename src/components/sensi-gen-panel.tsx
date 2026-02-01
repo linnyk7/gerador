@@ -153,7 +153,7 @@ export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProp
 
     return (
       <div className="space-y-6 animate-in fade-in-0 slide-in-from-bottom-5 duration-500">
-        <Card className="bg-card/50 backdrop-blur-sm border border-primary/20 text-center p-6">
+        <Card className="bg-black/50 backdrop-blur-sm border border-primary/40 shadow-lg shadow-primary/10 text-center p-6">
           <h2 className="text-2xl font-bold uppercase text-primary">KIZARU • {profileInfo.name}</h2>
           <div className="flex items-center justify-center gap-2 mt-2">
             <CheckCircle className="h-4 w-4 text-green-400" />
@@ -161,7 +161,7 @@ export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProp
           </div>
         </Card>
 
-        <Card className="bg-card/50 backdrop-blur-sm border-border/50 p-6">
+        <Card className="bg-black/50 backdrop-blur-sm border border-primary/40 shadow-lg shadow-primary/10 p-6">
           <Label className="text-muted-foreground">{profileInfo.stability}</Label>
           <Progress value={profileInfo.progress} className="mt-2 h-2" />
         </Card>

@@ -12,7 +12,7 @@ type SensitivityCardProps = {
 export default function SensitivityCard({ title, value, icon: Icon }: SensitivityCardProps) {
 
   return (
-    <Card className="bg-card/70 border-primary/20 flex flex-col justify-start text-center">
+    <Card className="bg-black/50 backdrop-blur-sm border border-primary/40 shadow-lg shadow-primary/10 flex flex-col justify-start text-center">
       <CardHeader className="p-4">
         <div className="flex justify-center items-center gap-2">
             {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
@@ -20,7 +20,7 @@ export default function SensitivityCard({ title, value, icon: Icon }: Sensitivit
         </div>
       </CardHeader>
       <CardContent className="p-4 pt-0">
-        <p className="text-xl font-bold text-primary break-words">{value}</p>
+        <p className="text-xl font-bold text-foreground break-words">{value}</p>
       </CardContent>
     </Card>
   );
