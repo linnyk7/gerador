@@ -26,9 +26,6 @@ type Profile = {
   level: SensitivityLevel;
 }
 
-const COOLDOWN_MINUTES = 3;
-const COOLDOWN_MS = COOLDOWN_MINUTES * 60 * 1000;
-
 const loadingSteps = [
   'Analisando dispositivo…',
   'Calibrando resposta…',
@@ -68,52 +65,9 @@ export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProp
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
 
-  const [nextGenerationTime, setNextGenerationTime] = useState<number | null>(null);
-  const [remainingTime, setRemainingTime] = useState<string | null>(null);
-  const [cooldownMessage, setCooldownMessage] = useState('Sistema pronto para nova calibração.');
-
   const { toast } = useToast();
 
-  useEffect(() => {
-    const storedTime = localStorage.getItem('nextGenerationTime');
-    if (storedTime) {
-      const time = parseInt(storedTime, 10);
-      if (time > Date.now()) {
-        setNextGenerationTime(time);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!nextGenerationTime || nextGenerationTime <= Date.now()) {
-      return;
-    }
-
-    setCooldownMessage('Sistema em recarga para estabilização do perfil.');
-
-    const intervalId = setInterval(() => {
-      const now = Date.now();
-      const timeLeft = nextGenerationTime - now;
-
-      if (timeLeft <= 0) {
-        clearInterval(intervalId);
-        setRemainingTime(null);
-        setNextGenerationTime(null);
-        localStorage.removeItem('nextGenerationTime');
-        setCooldownMessage('Sistema pronto para nova calibração.');
-      } else {
-        const minutes = Math.floor(timeLeft / (1000 * 60));
-        const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
-        setRemainingTime(`${minutes}:${String(seconds).padStart(2, '0')}`);
-      }
-    }, 1000);
-
-    return () => clearInterval(intervalId);
-  }, [nextGenerationTime]);
-
   const handleGenerate = () => {
-    if (nextGenerationTime && nextGenerationTime > Date.now()) return;
-
     setIsLoading(true);
     setProfile(null);
     setLoadingStep(0);
@@ -133,9 +87,6 @@ export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProp
               title: 'Configuração otimizada com sucesso',
               description: 'Seu novo perfil de sensibilidade está ativo.',
             });
-            const nextTime = Date.now() + COOLDOWN_MS;
-            localStorage.setItem('nextGenerationTime', String(nextTime));
-            setNextGenerationTime(nextTime);
           } else {
             throw new Error('A geração não retornou configurações válidas.');
           }
@@ -195,18 +146,13 @@ export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProp
       <div className="flex flex-col items-center text-center">
         <Button 
             onClick={handleGenerate} 
-            disabled={isLoading || !!remainingTime} 
+            disabled={isLoading} 
             className="w-full text-lg uppercase font-bold py-6 bg-primary hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300"
         >
           {isLoading
             ? 'Aplicando...'
-            : remainingTime
-            ? `Aguarde ${remainingTime} para gerar novamente`
             : 'Aplicar Perfil'}
         </Button>
-        <p className="text-xs text-muted-foreground mt-3 h-4">
-            {!isLoading && cooldownMessage}
-        </p>
       </div>
     </div>
   );
@@ -232,7 +178,7 @@ export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProp
             </AlertDescription>
         </Alert>
 
-        <Card className="bg-black/50 backdrop-blur-sm border border-primary/40 shadow-lg shadow-primary/10 p-6">
+        <Card className="bg-black/50 backdrop-blur-sm border-primary/40 shadow-lg shadow-primary/10 p-6">
           <Label className="text-muted-foreground">{profileInfo.stability}</Label>
           <Progress value={profileInfo.progress} className="mt-2 h-2" />
         </Card>
