@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, ReactNode, useEffect } from 'react';
+import { useState, ReactNode } from 'react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -58,10 +58,6 @@ const iconMapping: { [key: string]: React.ElementType } = {
   'Tolerância do Movimento': BarChart,
 }
 
-const COOLDOWN_MINUTES = 5;
-const COOLDOWN_MS = COOLDOWN_MINUTES * 60 * 1000;
-const COOLDOWN_STORAGE_KEY = 'kizaruCooldownEndTime';
-
 export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProps) {
   const [sensitivityLevel, setSensitivityLevel] = useState<SensitivityLevel>('medium');
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -69,53 +65,10 @@ export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProp
   const [loadingStep, setLoadingStep] = useState(0);
   const { toast } = useToast();
 
-  const [cooldownEndTime, setCooldownEndTime] = useState<number | null>(null);
-  const [remainingTime, setRemainingTime] = useState('');
-  const [systemReady, setSystemReady] = useState(false);
-
-  useEffect(() => {
-    const storedEndTime = localStorage.getItem(COOLDOWN_STORAGE_KEY);
-    if (storedEndTime) {
-      const endTime = parseInt(storedEndTime, 10);
-      if (endTime > Date.now()) {
-        setCooldownEndTime(endTime);
-      } else {
-        localStorage.removeItem(COOLDOWN_STORAGE_KEY);
-        setSystemReady(true);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!cooldownEndTime) {
-      return;
-    }
-
-    const intervalId = setInterval(() => {
-      const now = Date.now();
-      const remaining = cooldownEndTime - now;
-
-      if (remaining <= 0) {
-        clearInterval(intervalId);
-        setCooldownEndTime(null);
-        setRemainingTime('');
-        localStorage.removeItem(COOLDOWN_STORAGE_KEY);
-        setSystemReady(true);
-      } else {
-        const minutes = Math.floor(remaining / 1000 / 60);
-        const seconds = Math.floor((remaining / 1000) % 60);
-        setRemainingTime(`${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`);
-      }
-    }, 1000);
-
-    return () => clearInterval(intervalId);
-  }, [cooldownEndTime]);
-
   const handleGenerate = () => {
     setIsLoading(true);
     setProfile(null);
     setLoadingStep(0);
-    setSystemReady(false);
 
     const stepDuration = 800; // 0.8s per step
 
@@ -132,9 +85,6 @@ export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProp
               title: 'Configuração otimizada com sucesso',
               description: 'Seu novo perfil de sensibilidade está ativo.',
             });
-            const newCooldownEndTime = Date.now() + COOLDOWN_MS;
-            setCooldownEndTime(newCooldownEndTime);
-            localStorage.setItem(COOLDOWN_STORAGE_KEY, String(newCooldownEndTime));
           } else {
             throw new Error('A geração não retornou configurações válidas.');
           }
@@ -162,10 +112,7 @@ export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProp
     setProfile(null);
   }
   
-  const GeneratorView = () => {
-    const isCooldownActive = cooldownEndTime ? cooldownEndTime > Date.now() : false;
-
-    return (
+  const GeneratorView = () => (
     <div className="space-y-8 rounded-lg bg-black/50 backdrop-blur-sm border border-primary/20 p-4 sm:p-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
         <div className='flex-1'>
@@ -194,28 +141,15 @@ export default function KizaruPainel({ platform, deviceModel }: KizaruPainelProp
 
       <Separator className="bg-primary/20" />
       
-      <div className="flex flex-col items-center gap-2">
-        <Button 
-            onClick={handleGenerate} 
-            disabled={isLoading || isCooldownActive} 
-            className="w-full text-lg uppercase font-bold py-6 bg-primary hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300"
-        >
-          {isLoading 
-              ? 'Aplicando...' 
-              : isCooldownActive 
-              ? `Aguarde ${remainingTime} para gerar novamente`
-              : 'Aplicar Perfil'}
-        </Button>
-        <div className="text-center text-xs text-muted-foreground min-h-[18px] transition-all duration-300">
-            {isCooldownActive ? (
-              <p>Sistema em recarga para estabilização do perfil</p>
-            ) : systemReady ? (
-              <p className="text-green-400 animate-in fade-in-0">Sistema pronto para nova calibração</p>
-            ) : null}
-          </div>
-      </div>
+      <Button 
+          onClick={handleGenerate} 
+          disabled={isLoading} 
+          className="w-full text-lg uppercase font-bold py-6 bg-primary hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300"
+      >
+        {isLoading ? 'Aplicando...' : 'Aplicar Perfil'}
+      </Button>
     </div>
-  )};
+  );
 
   const ResultView = () => {
     if (!profile) return null;
